@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Talenta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Mona+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#07235c; --navy2:#0b3180; --deep:#041440; --gold:#f5b72c; --gold2:#ffd873;
+  --green:#25c35a; --soft:#c7d6f5; --line:rgba(255,255,255,.16);
+  --serif:"Plus Jakarta Sans",Arial,sans-serif; --sans:"Mona Sans",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:radial-gradient(ellipse at 50% -10%,#2a5fd0 0%,var(--navy2) 30%,var(--deep) 70%) fixed;color:#fff;line-height:1.6;font-size:17px;min-height:100vh}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px 60px}
+h1,h2{font-family:var(--serif);line-height:1.15}
+h1{font-size:clamp(30px,7vw,46px);margin-bottom:12px}
+h2{font-size:26px;margin-bottom:10px}
+.card{background:rgba(4,20,64,.62);border:1px solid var(--line);border-radius:22px;padding:28px}
+.muted{color:var(--soft)}
+.btn{display:inline-block;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1c00;font-weight:700;padding:14px 28px;border-radius:999px;border:0;cursor:pointer;font:700 17px var(--sans);text-decoration:none}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid var(--soft)}
+.btn.wa{background:var(--green);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+input[type=text]{width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:#0a1a40;font:500 17px var(--sans);margin:8px 0 4px}
+label.f{font-weight:600}
+.err{color:#ffb4b4;font-size:15px;min-height:22px}
+
+.prog{height:10px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .3s}
+.pinfo{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:18px}
+
+.q{padding:20px 0;border-bottom:1px solid var(--line)}
+.q.miss{background:rgba(229,72,77,.14);border-radius:12px;padding:20px 12px}
+.q>p{font-weight:700;font-size:18px;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%;height:100%}
+.opt span{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.07);font-size:16px}
+.opt b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--soft);font-size:13px}
+.opt:hover span{border-color:var(--gold2)}
+.opt input:checked+span{background:var(--gold);color:#2a1c00;border-color:var(--gold);font-weight:600}
+.opt input:checked+span b{background:#2a1c00;color:var(--gold);border-color:#2a1c00}
+.opt input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
+
+.dom{margin:20px 0}
+.dom .top{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:18px}
+.dom .bar{height:14px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:8px 0}
+.dom .bar i{display:block;height:100%;border-radius:99px}
+.dom p{color:var(--soft);font-size:15.5px}
+.lvl{font-size:13px;font-weight:700;border-radius:99px;padding:2px 12px;background:var(--gold);color:#2a1c00;white-space:nowrap;align-self:flex-start}
+.disc{font-size:14px;color:var(--soft);margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+.hide{display:none!important}
+.reflect{display:none}
+@page{size:A4;margin:14mm}
+@media(max-width:480px){.card{padding:20px}}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff!important;color:#000;font-size:12pt}
+  .wrap{padding:0;max-width:none}
+  .card{background:#fff;border:0;padding:0}
+  .muted,.dom p,.disc{color:#333}
+  .row,.noprint{display:none!important}
+  .dom{break-inside:avoid}
+  .dom .bar{background:#e3e3e3}
+  .lvl{border:1px solid #999}
+  .reflect{display:block;margin-top:22px;break-inside:avoid}
+  .reflect h2{font-size:16pt}
+  .reflect p{margin-top:14px;font-weight:600;color:#000}
+  .reflect .ln{border-bottom:1px solid #777;height:30px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="s-intro" class="card">
+    <h1 id="t-title"></h1>
+    <p class="muted" id="t-intro"></p>
+    <p style="margin-top:16px"><label class="f" for="name">Nama Anda</label>
+    <input type="text" id="name" autocomplete="name" placeholder="Nama lengkap atau panggilan"></p>
+    <div class="err" id="err-name"></div>
+    <p class="muted" style="font-size:15px">Pilih satu jawaban yang paling menggambarkan diri Anda yang sebenarnya, bukan yang Anda inginkan. Tidak ada jawaban benar atau salah.</p>
+    <div class="row"><button class="btn" id="start">Mulai asesmen</button></div>
+  </div>
+
+  <div id="s-quiz" class="card hide">
+    <div class="pinfo"><span id="p-text"></span><span id="p-count"></span></div>
+    <div class="prog"><i id="p-bar"></i></div>
+    <div id="qs"></div>
+    <div class="err" id="err-q"></div>
+    <div class="row">
+      <button class="btn ghost" id="back">Kembali</button>
+      <button class="btn" id="next">Lanjut</button>
+    </div>
+  </div>
+
+  <div id="s-result" class="card hide">
+    <h1>Hasil <span id="r-name"></span></h1>
+    <p class="muted" id="r-date"></p>
+    <p class="muted" id="r-sum"></p>
+    <div id="r-list"></div>
+    <p class="disc" id="r-disc"></p>
+    <div class="reflect" id="r-reflect"></div>
+    <div class="row noprint">
+      <a class="btn wa" id="wa" target="_blank" rel="noopener">Kirim hasil ke panitia</a>
+      <button class="btn ghost" id="copy">Salin hasil</button>
+      <button class="btn ghost" id="print">Cetak atau simpan PDF</button>
+    </div>
+    <div class="err noprint" id="r-msg"></div>
+  </div>
+
+</div>
+
+<script>
+/* ==========================================================
+   BAGIAN YANG BOLEH ANDA EDIT: semua teks, soal, dan domain
+   ========================================================== */
+var CONFIG = {
+  title: "DNA Talenta: Peta Profesi dan Jalur Rezeki",
+  intro: "Jawab 20 pertanyaan pilihan ganda tentang kecenderungan alami Anda. Di akhir, Anda melihat tipe talenta yang paling dominan, profesi yang selaras, dan jalur rezeki yang bisa dikembangkan.",
+  disclaimer: "Hasil ini adalah refleksi kecenderungan diri berdasarkan jawaban Anda. Ini bukan tes psikologi profesional dan bukan jaminan karier atau penghasilan.",
+
+  reflection: [
+    "Satu hal yang saya sadari dari hasil ini:",
+    "Satu langkah kecil yang akan saya lakukan minggu ini:"
+  ],
+
+  perPage: 5,
+
+  // Nomor WhatsApp panitia (format 62..., tanpa tanda + atau 0 di depan)
+  waNumber: "68212323803",
+
+  // Alamat Google Apps Script (/exec). Tempel URL milik Anda di sini.
+  endpoint: "https://script.google.com/macros/s/AKfycbxHKVRaflhtbXLxXrV2w-bPkPj1F41NK1pNbNgXWfXOplD5KaNBU3Z2D_GPs2CeaEo/exec",
+
+  // Skor domain = persentase pilihan peserta yang jatuh ke domain itu (total 5 domain = 100).
+  // highFrom: domain dengan skor di atas angka ini menampilkan teks "high", sisanya teks "low".
+  highFrom: 25,
+  levels: [
+    {min: 30, label: "Dominan"},
+    {min: 15, label: "Pendukung"},
+    {min: 0,  label: "Bukan fokus"}
+  ],
+
+  domains: [
+    {id:"analis", name:"Analis (Pemikir)", color:"#1aa3ff",
+     high:"Anda kuat dalam riset, logika, dan membaca pola. Profesi yang selaras: analis data atau keuangan, peneliti, konsultan, programmer, auditor, perencana keuangan. Jalur rezeki: gaji sebagai tenaga ahli, jasa konsultasi atau analisis, investasi yang terukur.",
+     low:"Menganalisis mendalam bukan kebiasaan utama Anda. Tidak perlu dipaksakan. Cukup gandeng orang yang kuat di data saat mengambil keputusan besar."},
+    {id:"kreator", name:"Kreator (Pencipta)", color:"#f5b72c",
+     high:"Anda kuat dalam ide, estetika, dan menghasilkan karya. Profesi yang selaras: desainer, editor video, penulis, content creator, fotografer, arsitek. Jalur rezeki: pekerjaan lepas kreatif, produk digital, monetisasi konten, membangun merek pribadi.",
+     low:"Mencipta dari nol bukan area utama Anda. Anda tetap bisa berperan lewat kurasi atau pelaksanaan ide, atau berkolaborasi dengan kreator."},
+    {id:"penghubung", name:"Penghubung (Relasi)", color:"#25c35a",
+     high:"Anda kuat dalam komunikasi, empati, dan membangun jaringan. Profesi yang selaras: sales, humas, trainer, konselor, customer success, penyelenggara acara. Jalur rezeki: komisi penjualan, kemitraan, komunitas berbayar, jasa pelatihan.",
+     low:"Membangun jaringan luas bukan kekuatan utama Anda. Anda bisa memilih hubungan yang sedikit tetapi dalam, atau menggandeng rekan yang mudah bergaul."},
+    {id:"pelaksana", name:"Pelaksana (Eksekutor)", color:"#ff8a5b",
+     high:"Anda kuat dalam ketekunan, kerapian, dan menuntaskan pekerjaan. Profesi yang selaras: manajer operasional, administrasi, akuntan, logistik, pengendali mutu, produksi. Jalur rezeki: pekerjaan dengan penghasilan stabil, usaha berbasis sistem, jasa layanan yang konsisten.",
+     low:"Rutinitas dan detail bukan kekuatan utama Anda. Gunakan jadwal, pengingat, atau rekan yang rapi agar ide Anda tetap sampai tuntas."},
+    {id:"penggerak", name:"Penggerak (Pemimpin)", color:"#c28bff",
+     high:"Anda kuat dalam inisiatif, keberanian mengambil risiko, dan mengarahkan orang. Profesi yang selaras: pengusaha, pemimpin tim, manajer, pemilik bisnis, pengelola produk. Jalur rezeki: usaha sendiri, bisnis yang bertumbuh, kepemimpinan di dalam organisasi.",
+     low:"Memimpin dan memikul risiko bukan pilihan utama Anda. Peran pendukung yang kuat, seperti ahli atau pelaksana, tetap bernilai tinggi."}
+  ],
+
+  // Tiap soal: t = pertanyaan, o = 5 pilihan. Kunci o harus sama dengan id domain di atas.
+  // Urutan pilihan diacak otomatis untuk tiap peserta, jadi huruf A-E tidak mewakili tipe tertentu.
+  questions: [
+    {t:"Saat mendapat proyek baru, hal pertama yang saya lakukan adalah...", o:{
+      analis:"Mengumpulkan data dan informasi sebanyak mungkin.",
+      kreator:"Membayangkan hasil akhirnya dan mencari ide yang segar.",
+      penghubung:"Menghubungi orang yang pernah mengerjakan hal serupa.",
+      pelaksana:"Menyusun daftar langkah dan jadwal pengerjaan.",
+      penggerak:"Menentukan target besar dan langsung memulai."}},
+    {t:"Dalam kerja kelompok, peran yang paling sering saya ambil adalah...", o:{
+      analis:"Memeriksa kelayakan dan menimbang risiko.",
+      kreator:"Memberi ide dan konsep yang berbeda.",
+      penghubung:"Menjaga suasana dan komunikasi antaranggota.",
+      pelaksana:"Memastikan tugas selesai tepat waktu.",
+      penggerak:"Mengarahkan dan mengambil keputusan."}},
+    {t:"Hari libur yang paling menyenangkan bagi saya adalah...", o:{
+      analis:"Membaca atau mempelajari hal baru secara mendalam.",
+      kreator:"Membuat sesuatu: menggambar, menulis, merekam, atau merancang.",
+      penghubung:"Berkumpul dan mengobrol dengan teman atau keluarga.",
+      pelaksana:"Merapikan rumah dan menyelesaikan urusan yang tertunda.",
+      penggerak:"Merencanakan proyek atau usaha baru."}},
+    {t:"Orang lain biasanya memuji saya karena...", o:{
+      analis:"Tajam dan teliti dalam berpikir.",
+      kreator:"Kreatif dan orisinal.",
+      penghubung:"Hangat dan mudah diajak bicara.",
+      pelaksana:"Bisa diandalkan dan selalu menuntaskan tugas.",
+      penggerak:"Berani dan tegas."}},
+    {t:"Ketika menghadapi masalah keuangan, saya cenderung...", o:{
+      analis:"Menghitung angka dan membandingkan beberapa opsi.",
+      kreator:"Mencari cara tidak biasa untuk menambah penghasilan.",
+      penghubung:"Meminta saran dari orang yang saya percaya.",
+      pelaksana:"Menyusun anggaran ketat dan disiplin menjalankannya.",
+      penggerak:"Mencari peluang baru yang bisa menghasilkan lebih besar."}},
+    {t:"Pekerjaan yang membuat saya paling bersemangat adalah...", o:{
+      analis:"Memecahkan persoalan rumit yang butuh analisis.",
+      kreator:"Menghasilkan sesuatu yang belum pernah ada.",
+      penghubung:"Membantu, melayani, atau meyakinkan orang.",
+      pelaksana:"Mengerjakan sesuatu hingga rapi dan sempurna.",
+      penggerak:"Memimpin dan mengembangkan sesuatu hingga besar."}},
+    {t:"Saat ada peluang bisnis datang, saya akan...", o:{
+      analis:"Mempelajari pasar dan hitungannya lebih dulu.",
+      kreator:"Memikirkan cara agar produknya tampil unik.",
+      penghubung:"Bertanya ke jaringan siapa yang bisa terlibat atau membeli.",
+      pelaksana:"Memeriksa apakah saya bisa menjalankannya secara konsisten.",
+      penggerak:"Segera mencobanya dalam skala kecil."}},
+    {t:"Kelemahan yang paling saya kenali dalam diri saya adalah...", o:{
+      analis:"Terlalu lama menimbang sehingga lambat bertindak.",
+      kreator:"Mudah bosan dan sulit menuntaskan.",
+      penghubung:"Sulit berkata tidak dan terlalu memikirkan perasaan orang.",
+      pelaksana:"Kaku dan sulit menerima perubahan mendadak.",
+      penggerak:"Tidak sabar dan terlalu cepat mengambil risiko."}},
+    {t:"Lingkungan kerja yang paling cocok untuk saya adalah...", o:{
+      analis:"Tenang, dengan waktu untuk berpikir mendalam.",
+      kreator:"Bebas, fleksibel, dan menghargai ide baru.",
+      penghubung:"Ramai, kolaboratif, banyak interaksi.",
+      pelaksana:"Teratur, dengan aturan dan target yang jelas.",
+      penggerak:"Dinamis, penuh tantangan, dan tanggung jawab besar."}},
+    {t:"Jika diminta menjelaskan sesuatu kepada orang lain, saya akan...", o:{
+      analis:"Menyajikan fakta dan logika secara runtut.",
+      kreator:"Memakai cerita, perumpamaan, atau gambar.",
+      penghubung:"Menyesuaikan dengan latar dan perasaan pendengar.",
+      pelaksana:"Memberi langkah-langkah praktis yang jelas.",
+      penggerak:"Langsung ke inti dan mengajak mereka bertindak."}},
+    {t:"Saat rencana saya gagal, reaksi pertama saya adalah...", o:{
+      analis:"Mencari tahu penyebab pastinya.",
+      kreator:"Mencoba pendekatan yang sama sekali baru.",
+      penghubung:"Bercerita dan meminta dukungan dari orang terdekat.",
+      pelaksana:"Memperbaiki langkah yang salah lalu mengulang dengan lebih rapi.",
+      penggerak:"Segera bangkit dan memulai rencana berikutnya."}},
+    {t:"Saya merasa paling bangga ketika...", o:{
+      analis:"Berhasil memahami sesuatu yang rumit.",
+      kreator:"Karya saya disukai atau dipakai orang.",
+      penghubung:"Orang lain merasa terbantu atau dekat dengan saya.",
+      pelaksana:"Semua pekerjaan selesai tepat dan sempurna.",
+      penggerak:"Usaha atau tim yang saya arahkan berhasil."}},
+    {t:"Saat membeli barang yang harganya mahal, saya...", o:{
+      analis:"Membandingkan spesifikasi dan ulasan secara detail.",
+      kreator:"Memilih yang desainnya paling menarik bagi saya.",
+      penghubung:"Menanyakan pengalaman orang yang sudah memakainya.",
+      pelaksana:"Memilih yang paling awet dan sesuai anggaran.",
+      penggerak:"Memilih yang bisa menjadi investasi atau menambah peluang."}},
+    {t:"Ketika harus mengambil keputusan penting di tempat kerja, saya...", o:{
+      analis:"Menunggu data yang lengkap.",
+      kreator:"Mengikuti intuisi dan gambaran besar.",
+      penghubung:"Berdiskusi dengan banyak pihak.",
+      pelaksana:"Mengikuti prosedur dan pengalaman sebelumnya.",
+      penggerak:"Memutuskan dengan cepat dan siap menanggung akibatnya."}},
+    {t:"Tugas yang paling ingin saya hindari adalah...", o:{
+      analis:"Memutuskan sesuatu tanpa dasar yang jelas.",
+      kreator:"Mengerjakan hal yang sama berulang-ulang tanpa variasi.",
+      penghubung:"Bekerja sendirian berjam-jam tanpa interaksi.",
+      pelaksana:"Mengerjakan sesuatu tanpa aturan atau rencana yang jelas.",
+      penggerak:"Menunggu persetujuan orang lain terlalu lama."}},
+    {t:"Dalam membangun penghasilan, saya paling tertarik pada...", o:{
+      analis:"Keahlian khusus yang dibayar mahal.",
+      kreator:"Karya atau produk yang bisa terus dijual.",
+      penghubung:"Jaringan dan kepercayaan yang melahirkan peluang.",
+      pelaksana:"Pendapatan stabil dari pekerjaan yang konsisten.",
+      penggerak:"Usaha sendiri yang bisa dibesarkan."}},
+    {t:"Di acara ramai yang sebagian besar tidak saya kenal, saya biasanya...", o:{
+      analis:"Mengamati dulu dari pinggir.",
+      kreator:"Mencari hal unik untuk dilihat atau diobrolkan.",
+      penghubung:"Menyapa dan berkenalan dengan banyak orang.",
+      pelaksana:"Mencari tahu susunan acara dan membantu bila perlu.",
+      penggerak:"Menemui orang yang paling berpengaruh dan memperkenalkan diri."}},
+    {t:"Teman biasanya meminta bantuan saya untuk...", o:{
+      analis:"Menganalisis masalah atau memberi pertimbangan logis.",
+      kreator:"Memberi ide atau membuatkan sesuatu yang bagus.",
+      penghubung:"Mendengarkan dan menghubungkan dengan orang yang tepat.",
+      pelaksana:"Mengurus dan menyelesaikan urusan yang berantakan.",
+      penggerak:"Memberi arahan dan mendorong mereka bertindak."}},
+    {t:"Saat mempelajari hal baru, cara saya adalah...", o:{
+      analis:"Memahami teori dan alasan di baliknya.",
+      kreator:"Bereksperimen dan mencoba dengan cara saya sendiri.",
+      penghubung:"Belajar bersama atau dari orang lain.",
+      pelaksana:"Mengikuti urutan materi dan berlatih secara rutin.",
+      penggerak:"Langsung praktik pada kasus nyata."}},
+    {t:"Impian kerja jangka panjang saya adalah...", o:{
+      analis:"Menjadi ahli yang diakui di bidang tertentu.",
+      kreator:"Dikenal lewat karya atau gaya saya.",
+      penghubung:"Punya komunitas atau jaringan besar yang saling menguatkan.",
+      pelaksana:"Punya pekerjaan atau usaha yang tertata, stabil, dan tenang.",
+      penggerak:"Memimpin usaha atau organisasi yang berdampak besar."}}
+  ]
+};
+/* ================= AKHIR BAGIAN EDIT ================= */
+
+(function(){
+  var C = CONFIG, answers = {}, orders = {}, page = 0, name = "";
+  var total = C.questions.length, pages = Math.ceil(total / C.perPage);
+  var $ = function(id){return document.getElementById(id)};
+  var KEY = "asesmen_pg_v2";
+
+  $("t-title").textContent = C.title;
+  $("t-intro").textContent = C.intro;
+  $("r-disc").textContent = C.disclaimer;
+  document.title = C.title;
+
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify({a:answers,o:orders,n:name,p:page})); }catch(e){} }
+  function clearSave(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+  try{
+    var s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if(s && s.a && Object.keys(s.a).length){ answers = s.a; orders = s.o || {}; name = s.n || ""; page = s.p || 0; $("name").value = name; }
+  }catch(e){}
+
+  function show(id){ ["s-intro","s-quiz","s-result"].forEach(function(x){ $(x).classList.toggle("hide", x!==id); }); window.scrollTo(0,0); }
+  function esc(s){ var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function orderFor(i){ if(!orders[i]) orders[i] = shuffle(Object.keys(C.questions[i].o)); return orders[i]; }
+
+  $("start").onclick = function(){
+    var v = $("name").value.trim();
+    if(v.length < 2){ $("err-name").textContent = "Isi nama minimal 2 huruf."; return; }
+    name = v; $("err-name").textContent = ""; renderQuiz(); show("s-quiz"); save();
+  };
+
+  function renderQuiz(){
+    var from = page * C.perPage, to = Math.min(from + C.perPage, total), html = "";
+    for(var i = from; i < to; i++){
+      html += '<div class="q" id="q'+i+'"><p>'+(i+1)+'. '+esc(C.questions[i].t)+'</p><div class="opts" role="radiogroup" aria-label="Soal '+(i+1)+'">';
+      orderFor(i).forEach(function(k, idx){
+        html += '<label class="opt"><input type="radio" name="q'+i+'" value="'+k+'"'+(answers[i]===k?' checked':'')+'><span><b>'+String.fromCharCode(65+idx)+'</b><em style="font-style:normal">'+esc(C.questions[i].o[k])+'</em></span></label>';
+      });
+      html += '</div></div>';
+    }
+    $("qs").innerHTML = html;
+    $("qs").querySelectorAll("input").forEach(function(inp){
+      inp.onchange = function(){
+        var i = +inp.name.slice(1); answers[i] = inp.value;
+        $("q"+i).classList.remove("miss"); $("err-q").textContent = ""; progress(); save();
+      };
+    });
+    $("next").textContent = (page === pages - 1) ? "Lihat hasil" : "Lanjut";
+    $("p-text").textContent = "Bagian " + (page+1) + " dari " + pages;
+    progress();
+  }
+  function progress(){
+    var done = Object.keys(answers).length;
+    $("p-count").textContent = done + " / " + total + " terjawab";
+    $("p-bar").style.width = (done/total*100) + "%";
+  }
+
+  $("back").onclick = function(){
+    if(page === 0){ show("s-intro"); return; }
+    page--; renderQuiz(); window.scrollTo(0,0); save();
+  };
+  $("next").onclick = function(){
+    var from = page * C.perPage, to = Math.min(from + C.perPage, total), miss = null;
+    for(var i = from; i < to; i++){
+      if(!answers[i]){ $("q"+i).classList.add("miss"); if(miss === null) miss = i; }
+    }
+    if(miss !== null){ $("err-q").textContent = "Masih ada pertanyaan yang belum dijawab."; $("q"+miss).scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    if(page < pages - 1){ page++; renderQuiz(); window.scrollTo(0,0); save(); }
+    else { finish(); }
+  };
+
+  function compute(){
+    var counts = {};
+    C.domains.forEach(function(d){ counts[d.id] = 0; });
+    C.questions.forEach(function(q, i){ if(answers[i] && counts[answers[i]] !== undefined) counts[answers[i]]++; });
+    return C.domains.map(function(d){
+      var pct = Math.round(counts[d.id] / total * 100);
+      var lvl = C.levels.filter(function(l){ return pct >= l.min; })[0].label;
+      return {d:d, n:counts[d.id], pct:pct, lvl:lvl};
+    }).sort(function(a,b){ return b.n - a.n; });
+  }
+  function scoreObj(res){
+    var o = {};
+    C.domains.forEach(function(d){ res.forEach(function(r){ if(r.d.id === d.id) o[d.name] = r.pct; }); });
+    return o;
+  }
+  function domName(id){ for(var i=0;i<C.domains.length;i++){ if(C.domains[i].id===id) return C.domains[i].name; } return id; }
+
+  var lastText = "";
+  function finish(){
+    var res = compute(), html = "";
+    res.forEach(function(r, i){
+      html += '<div class="dom"><div class="top"><span>'+(i+1)+'. '+esc(r.d.name)+'</span><span class="lvl">'+esc(r.lvl)+' ('+r.n+' dari '+total+')</span></div>'
+        + '<div class="bar"><i style="width:'+r.pct+'%;background:'+r.d.color+'"></i></div>'
+        + '<p>'+esc(r.pct >= C.highFrom ? r.d.high : r.d.low)+'</p></div>';
+    });
+    $("r-name").textContent = name;
+    $("r-date").textContent = C.title + " | " + new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+    var top = res[0].d.name + (res[1].n === res[0].n ? " dan " + res[1].d.name : "");
+    $("r-sum").textContent = "Tipe talenta paling dominan Anda: " + top + ". Tipe yang paling jarang Anda pilih: " + res[res.length-1].d.name + ".";
+    $("r-list").innerHTML = html;
+    $("r-reflect").innerHTML = '<h2>Catatan refleksi saya</h2>' + (C.reflection || []).map(function(t){
+      return '<p>'+esc(t)+'</p><div class="ln"></div><div class="ln"></div>';
+    }).join("");
+
+    lastText = "Hasil " + C.title + "\nNama: " + name + "\n" +
+      res.map(function(r,i){ return (i+1)+". "+r.d.name+": "+r.n+" dari "+total+" ("+r.lvl+")"; }).join("\n");
+    $("wa").href = "https://wa.me/" + C.waNumber + "?text=" + encodeURIComponent(lastText);
+
+    var payload = {time:new Date().toISOString(), name:name, scores:scoreObj(res),
+      answers:C.questions.map(function(q,i){ return q.o[answers[i]]; })};
+    try{
+      if(window.google && google.script && google.script.run){
+        // Halaman dibuka dari alamat Apps Script: kirim langsung ke skrip
+        google.script.run.simpanHasil(payload);
+      } else if(C.endpoint){
+        // Halaman dihosting di tempat lain: kirim ke alamat /exec
+        fetch(C.endpoint, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body: JSON.stringify(payload)});
+      }
+    }catch(e){}
+    clearSave(); show("s-result");
+  }
+
+  $("copy").onclick = function(){
+    var ok = function(){ $("r-msg").textContent = "Hasil disalin."; };
+    var fail = function(){ $("r-msg").textContent = "Gagal menyalin. Gunakan tombol kirim WhatsApp."; };
+    if(navigator.clipboard){ navigator.clipboard.writeText(lastText).then(ok, fail); } else { fail(); }
+  };
+  $("print").onclick = function(){ window.print(); };
+})();
+</script>
+</body>
+</html>
