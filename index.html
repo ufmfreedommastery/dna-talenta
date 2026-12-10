@@ -56,8 +56,17 @@ label.f{font-weight:600}
 .disc{font-size:14px;color:var(--soft);margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
 .hide{display:none!important}
 .reflect{display:none}
+
+/* Daftar 5 profesi yang cocok */
+.jobs{margin:22px 0 8px;padding:20px;border:1.5px solid var(--gold);border-radius:18px;background:rgba(245,183,44,.08)}
+.jobs h2{font-size:20px}
+.jobs ol{list-style:none;counter-reset:j;display:grid;gap:8px;margin-top:12px}
+.jobs li{counter-increment:j;display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+.jobs li::before{content:counter(j);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#2a1c00;font-size:14px;flex:none}
+.jobs small{margin-left:auto;font-weight:500;font-size:13px;color:var(--soft);text-align:right}
+
 @page{size:A4;margin:14mm}
-@media(max-width:480px){.card{padding:20px}}
+@media(max-width:480px){.card{padding:20px}.jobs li{font-size:16px}}
 @media print{
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body{background:#fff!important;color:#000;font-size:12pt}
@@ -68,6 +77,8 @@ label.f{font-weight:600}
   .dom{break-inside:avoid}
   .dom .bar{background:#e3e3e3}
   .lvl{border:1px solid #999}
+  .jobs{background:#fff;border:1.5px solid #999;break-inside:avoid}
+  .jobs small{color:#333}
   .reflect{display:block;margin-top:22px;break-inside:avoid}
   .reflect h2{font-size:16pt}
   .reflect p{margin-top:14px;font-weight:600;color:#000}
@@ -103,6 +114,7 @@ label.f{font-weight:600}
     <h1>Hasil <span id="r-name"></span></h1>
     <p class="muted" id="r-date"></p>
     <p class="muted" id="r-sum"></p>
+    <div id="r-jobs"></div>
     <div id="r-list"></div>
     <p class="disc" id="r-disc"></p>
     <div class="reflect" id="r-reflect"></div>
@@ -122,7 +134,7 @@ label.f{font-weight:600}
    ========================================================== */
 var CONFIG = {
   title: "DNA Talenta: Peta Profesi dan Jalur Rezeki",
-  intro: "Jawab 20 pertanyaan pilihan ganda tentang kecenderungan alami Anda. Di akhir, Anda melihat tipe talenta yang paling dominan, profesi yang selaras, dan jalur rezeki yang bisa dikembangkan.",
+  intro: "Jawab 20 pertanyaan pilihan ganda tentang kecenderungan alami Anda. Di akhir, Anda melihat tipe talenta yang paling dominan, 5 profesi yang selaras, dan jalur rezeki yang bisa dikembangkan.",
   disclaimer: "Hasil ini adalah refleksi kecenderungan diri berdasarkan jawaban Anda. Ini bukan tes psikologi profesional dan bukan jaminan karier atau penghasilan.",
 
   reflection: [
@@ -132,11 +144,18 @@ var CONFIG = {
 
   perPage: 5,
 
-  // Nomor WhatsApp panitia (format 62..., tanpa tanda + atau 0 di depan)
-  waNumber: "628212323803",
+  // GANTI dengan nomor WhatsApp Anda (format 62..., tanpa tanda + atau 0 di depan)
+  waNumber: "628XXXXXXXXXX",
 
-  // Alamat Google Apps Script (/exec). Tempel URL milik Anda di sini.
-  endpoint: "https://script.google.com/macros/s/AKfycbxHKVRaflhtbXLxXrV2w-bPkPj1F41NK1pNbNgXWfXOplD5KaNBU3Z2D_GPs2CeaEo/exec",
+  // OPSIONAL: tempel URL Google Apps Script (/exec) milik Anda sendiri untuk menyimpan hasil.
+  // Biarkan kosong ("") kalau tidak mau mengirim data ke mana pun.
+  endpoint: "",
+
+  // Persentase skor minimal agar sebuah tipe dianggap "satu tipe sangat dominan".
+  // Kalau tipe teratas >= angka ini, kelima profesi diambil dari tipe itu saja.
+  // Kalau tidak, 3 profesi dari tipe teratas dan 2 dari tipe kedua.
+  dominantFrom: 50,
+  jobsTopWhenMixed: 3,
 
   // Skor domain = persentase pilihan peserta yang jatuh ke domain itu (total 5 domain = 100).
   // highFrom: domain dengan skor di atas angka ini menampilkan teks "high", sisanya teks "low".
@@ -147,22 +166,28 @@ var CONFIG = {
     {min: 0,  label: "Bukan fokus"}
   ],
 
+  // jobs: isi minimal 5 profesi per domain, urut dari yang paling relevan.
   domains: [
     {id:"analis", name:"Analis (Pemikir)", color:"#1aa3ff",
      high:"Anda kuat dalam riset, logika, dan membaca pola. Profesi yang selaras: analis data atau keuangan, peneliti, konsultan, programmer, auditor, perencana keuangan. Jalur rezeki: gaji sebagai tenaga ahli, jasa konsultasi atau analisis, investasi yang terukur.",
-     low:"Menganalisis mendalam bukan kebiasaan utama Anda. Tidak perlu dipaksakan. Cukup gandeng orang yang kuat di data saat mengambil keputusan besar."},
+     low:"Menganalisis mendalam bukan kebiasaan utama Anda. Tidak perlu dipaksakan. Cukup gandeng orang yang kuat di data saat mengambil keputusan besar.",
+     jobs:["Analis data","Peneliti","Konsultan","Programmer","Auditor"]},
     {id:"kreator", name:"Kreator (Pencipta)", color:"#f5b72c",
      high:"Anda kuat dalam ide, estetika, dan menghasilkan karya. Profesi yang selaras: desainer, editor video, penulis, content creator, fotografer, arsitek. Jalur rezeki: pekerjaan lepas kreatif, produk digital, monetisasi konten, membangun merek pribadi.",
-     low:"Mencipta dari nol bukan area utama Anda. Anda tetap bisa berperan lewat kurasi atau pelaksanaan ide, atau berkolaborasi dengan kreator."},
+     low:"Mencipta dari nol bukan area utama Anda. Anda tetap bisa berperan lewat kurasi atau pelaksanaan ide, atau berkolaborasi dengan kreator.",
+     jobs:["Desainer grafis","Editor video","Penulis","Content creator","Fotografer"]},
     {id:"penghubung", name:"Penghubung (Relasi)", color:"#25c35a",
      high:"Anda kuat dalam komunikasi, empati, dan membangun jaringan. Profesi yang selaras: sales, humas, trainer, konselor, customer success, penyelenggara acara. Jalur rezeki: komisi penjualan, kemitraan, komunitas berbayar, jasa pelatihan.",
-     low:"Membangun jaringan luas bukan kekuatan utama Anda. Anda bisa memilih hubungan yang sedikit tetapi dalam, atau menggandeng rekan yang mudah bergaul."},
+     low:"Membangun jaringan luas bukan kekuatan utama Anda. Anda bisa memilih hubungan yang sedikit tetapi dalam, atau menggandeng rekan yang mudah bergaul.",
+     jobs:["Sales","Humas","Trainer","Konselor","Penyelenggara acara"]},
     {id:"pelaksana", name:"Pelaksana (Eksekutor)", color:"#ff8a5b",
      high:"Anda kuat dalam ketekunan, kerapian, dan menuntaskan pekerjaan. Profesi yang selaras: manajer operasional, administrasi, akuntan, logistik, pengendali mutu, produksi. Jalur rezeki: pekerjaan dengan penghasilan stabil, usaha berbasis sistem, jasa layanan yang konsisten.",
-     low:"Rutinitas dan detail bukan kekuatan utama Anda. Gunakan jadwal, pengingat, atau rekan yang rapi agar ide Anda tetap sampai tuntas."},
+     low:"Rutinitas dan detail bukan kekuatan utama Anda. Gunakan jadwal, pengingat, atau rekan yang rapi agar ide Anda tetap sampai tuntas.",
+     jobs:["Manajer operasional","Staf administrasi","Akuntan","Staf logistik","Pengendali mutu"]},
     {id:"penggerak", name:"Penggerak (Pemimpin)", color:"#c28bff",
      high:"Anda kuat dalam inisiatif, keberanian mengambil risiko, dan mengarahkan orang. Profesi yang selaras: pengusaha, pemimpin tim, manajer, pemilik bisnis, pengelola produk. Jalur rezeki: usaha sendiri, bisnis yang bertumbuh, kepemimpinan di dalam organisasi.",
-     low:"Memimpin dan memikul risiko bukan pilihan utama Anda. Peran pendukung yang kuat, seperti ahli atau pelaksana, tetap bernilai tinggi."}
+     low:"Memimpin dan memikul risiko bukan pilihan utama Anda. Peran pendukung yang kuat, seperti ahli atau pelaksana, tetap bernilai tinggi.",
+     jobs:["Pengusaha","Pemimpin tim","Manajer","Pemilik bisnis","Pengelola produk"]}
   ],
 
   // Tiap soal: t = pertanyaan, o = 5 pilihan. Kunci o harus sama dengan id domain di atas.
@@ -376,7 +401,16 @@ var CONFIG = {
     C.domains.forEach(function(d){ res.forEach(function(r){ if(r.d.id === d.id) o[d.name] = r.pct; }); });
     return o;
   }
-  function domName(id){ for(var i=0;i<C.domains.length;i++){ if(C.domains[i].id===id) return C.domains[i].name; } return id; }
+
+  // Pilih 5 profesi: semua dari tipe teratas bila sangat dominan, selain itu campuran tipe 1 dan 2
+  function pickJobs(res){
+    var fromTop = res[0].pct >= C.dominantFrom ? 5 : C.jobsTopWhenMixed, out = [];
+    res[0].d.jobs.slice(0, fromTop).forEach(function(j){ out.push({j:j, d:res[0].d}); });
+    if(out.length < 5){
+      res[1].d.jobs.slice(0, 5 - out.length).forEach(function(j){ out.push({j:j, d:res[1].d}); });
+    }
+    return out;
+  }
 
   var lastText = "";
   function finish(){
@@ -390,16 +424,24 @@ var CONFIG = {
     $("r-date").textContent = C.title + " | " + new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
     var top = res[0].d.name + (res[1].n === res[0].n ? " dan " + res[1].d.name : "");
     $("r-sum").textContent = "Tipe talenta paling dominan Anda: " + top + ". Tipe yang paling jarang Anda pilih: " + res[res.length-1].d.name + ".";
+
+    var jobs = pickJobs(res);
+    $("r-jobs").innerHTML = '<div class="jobs"><h2>5 profesi yang cocok untuk Anda</h2><ol>' +
+      jobs.map(function(x){ return '<li>'+esc(x.j)+'<small>'+esc(x.d.name)+'</small></li>'; }).join("") +
+      '</ol></div>';
+
     $("r-list").innerHTML = html;
     $("r-reflect").innerHTML = '<h2>Catatan refleksi saya</h2>' + (C.reflection || []).map(function(t){
       return '<p>'+esc(t)+'</p><div class="ln"></div><div class="ln"></div>';
     }).join("");
 
     lastText = "Hasil " + C.title + "\nNama: " + name + "\n" +
-      res.map(function(r,i){ return (i+1)+". "+r.d.name+": "+r.n+" dari "+total+" ("+r.lvl+")"; }).join("\n");
+      res.map(function(r,i){ return (i+1)+". "+r.d.name+": "+r.n+" dari "+total+" ("+r.lvl+")"; }).join("\n") +
+      "\n\n5 profesi yang cocok:\n" + jobs.map(function(x,i){ return (i+1)+". "+x.j; }).join("\n");
     $("wa").href = "https://wa.me/" + C.waNumber + "?text=" + encodeURIComponent(lastText);
 
     var payload = {time:new Date().toISOString(), name:name, scores:scoreObj(res),
+      jobs:jobs.map(function(x){ return x.j; }),
       answers:C.questions.map(function(q,i){ return q.o[answers[i]]; })};
     try{
       if(window.google && google.script && google.script.run){
